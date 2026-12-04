@@ -823,6 +823,7 @@ function frame(S){
   M.save();M.translate(36,ty);M.rotate(S.tilt);M.drawImage(head(S.lk,S.bl,S.mo),-12,-24);M.restore();
 }
 
+window.__ptDraw=function(g,la,ra){frame({br:.5,bl:0,lk:1,tilt:0,la:la,ra:ra,mo:2});g.drawImage(cv,0,0)};
 /* ---------- Balão de fala ---------- */
 var MSG=["Olá, aventureiro! Seja bem-vindo à PassiTech!","Inscreva-se no canal e libere seu download.","Boa jornada! Compartilhe com os amigos."],NEAR="Oi de novo! Fique à vontade, aventureiro.";
 var bv=BUB.querySelector(".v"),bh=BUB.querySelector(".h"),bt=0,bi=0,talking=false,msgIdx=0,autoT=0,hideT=0;
@@ -967,6 +968,184 @@ function init(){
   else{requestAnimationFrame(loop);if(LR)setTimeout(function(){say(MSG[0])},1100)}
 }
 if(d.readyState==="complete")init();else addEventListener("load",init);
+})();
+</script>
+<!-- ===== PassiTech • Animações do mascote (colar logo antes de </body>) ===== -->
+<script>
+(function(){
+"use strict";
+var d=document,card=d.getElementById("c1"),msg=d.getElementById("msg");
+if(!card||!msg)return;
+var btn=card.querySelector("button"),busy=null;
+var RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* Espada de cristal em pixel art (desenho próprio), ponta para cima */
+var sword=(function(){
+  var R=["....w....","...wcd...","...wcd...","...wcd...","...wcd...","...wcd...","...wcd...","...wcd...",
+         "y..wcd..y","yyyyyyyyy","...mmm...","....m....","....m....","...yyy..."];
+  var P={w:"#F2FFFF",c:"#4DE8E0",d:"#1B9FBE",y:"#FFC20E",m:"#1553C7"};
+  var c=d.createElement("canvas");c.width=9;c.height=14;var g=c.getContext("2d");
+  R.forEach(function(r,y){for(var x=0;x<9;x++)if(P[r[x]]){g.fillStyle=P[r[x]];g.fillRect(x,y,1,1)}});
+  return c;
+})();
+
+function el(tag,css){var e=d.createElement(tag);e.setAttribute("aria-hidden","true");e.style.cssText="position:fixed;left:0;top:0;pointer-events:none;z-index:98;"+css;d.body.appendChild(e);return e}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* Cria o ator: usa o lugar do mascote no computador; no celular ele aparece no canto */
+function actor(){
+  var home=d.querySelector("#mc-char.on"),k,x,y;
+  if(home){var r=d.getElementById("mc-cv").getBoundingClientRect();k=r.width/72;x=r.left;y=r.top}
+  if(!home||y<0||y+123*k>innerHeight){k=1.15;x=8;y=innerHeight-123*k-8;home=null}
+  var cv=el("canvas","image-rendering:pixelated;width:"+72*k+"px;height:"+123*k+"px;");
+  cv.width=72;cv.height=123;
+  var orig=d.getElementById("mc-char");if(orig)orig.style.visibility="hidden";
+  var bub=el("div","max-width:190px;padding:9px 13px;border-radius:14px;font:700 13px/1.35 'DM Sans',sans-serif;text-align:center;color:#fff;background:#08184f;border:1px solid #FFC20E;box-shadow:0 10px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .25s;");
+  return{k:k,x:x,y:y,cv:cv,g:cv.getContext("2d"),bub:bub,orig:orig,extra:[bub,cv],raf:0}
+}
+function pose(a,la,ra,dy,flip){
+  a.g.clearRect(0,0,72,123);
+  if(window.__ptDraw)window.__ptDraw(a.g,la,ra);
+  a.cv.style.transform="translate("+a.x+"px,"+(a.y+(dy||0))+"px) scaleX("+(flip?-1:1)+")";
+}
+function talk(a,t){
+  a.bub.textContent=t;
+  var w=a.bub.offsetWidth,h=a.bub.offsetHeight;
+  a.bub.style.transform="translate("+clamp(a.x+36*a.k-w/2,8,innerWidth-w-8)+"px,"+clamp(a.y-h-8,8,innerHeight-h-8)+"px)";
+  a.bub.style.opacity=1;
+}
+function stop(){
+  if(!busy)return;
+  cancelAnimationFrame(busy.raf);
+  busy.extra.forEach(function(e){e.remove()});
+  if(busy.orig)busy.orig.style.visibility="";
+  busy=null;
+}
+function play(fn){
+  stop();var a=busy=actor(),t0=null;
+  a.raf=requestAnimationFrame(function step(now){
+    if(t0===null)t0=now;
+    if(fn(a,(now-t0)/1000)===false){stop();return}
+    a.raf=requestAnimationFrame(step);
+  });
+}
+
+/* Não achou a inscrição: arremessa a espada no botão */
+function throwSword(){
+  var sw=null,from=null,hit=false;
+  play(function(a,t){
+    var b=btn.getBoundingClientRect(),tx=b.left+b.width/2,ty=b.top+b.height/2;
+    var flip=tx<a.x+36*a.k,size=Math.max(a.k,1.2)*3;
+    var ra=t<.5?-2.8*(t/.5):t<.65?-2.8+1.4*((t-.5)/.15):t<1.4?-1.4:0;
+    pose(a,0,ra,0,flip);
+    if(!sw){
+      sw=el("canvas","image-rendering:pixelated;filter:drop-shadow(0 0 8px #38BDF8);");
+      sw.width=9;sw.height=14;sw.getContext("2d").drawImage(sword,0,0);a.extra.push(sw);
+    }
+    sw.style.width=9*size+"px";sw.style.height=14*size+"px";
+    /* posição da mão do personagem */
+    var hx=54-27*Math.sin(ra),hy=41+27*Math.cos(ra);
+    var px=a.x+(flip?72-hx:hx)*a.k,py=a.y+hy*a.k,rot=ra+Math.PI;
+    if(t>=.65){
+      if(!from)from={x:px,y:py};
+      var p=Math.min((t-.65)/.65,1),end=Math.atan2(tx-from.x,from.y-ty);
+      /* para a ponta (e não o meio) da espada bater no botão */
+      var ex=tx-Math.sin(end)*7*size,ey=ty+Math.cos(end)*7*size;
+      px=from.x+(ex-from.x)*p;
+      py=from.y+(ey-from.y)*p-Math.sin(Math.PI*p)*90;
+      rot=end-(1-p)*Math.PI*4;
+      if(p===1&&!hit){
+        hit=true;talk(a,"Ei! Tem que se inscrever no canal! 👆");
+        btn.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(-5px)"},{transform:"translateX(0)"}],{duration:450,iterations:2});
+        card.animate([{boxShadow:"0 0 0 0 #FFC20E"},{boxShadow:"0 0 0 6px #FFC20E"},{boxShadow:"0 0 0 0 transparent"}],{duration:900,iterations:3});
+      }
+    }
+    sw.style.transform="translate("+(px-4.5*size)+"px,"+(py-7*size)+"px) rotate("+rot+"rad)";
+    sw.style.opacity=t>3.2?Math.max(0,1-(t-3.2)*2):1;
+    return t<4;
+  });
+}
+
+/* Acesso liberado: pula de alegria com os braços para cima */
+function celebrate(){
+  var said=false;
+  play(function(a,t){
+    var jump=-Math.abs(Math.sin(t*Math.PI*1.8))*38*Math.max(a.k,1);
+    var wave=Math.sin(t*14)*.2;
+    pose(a,2.6+wave,-2.6-wave,jump,false);
+    if(!said){said=true;talk(a,"Eba!!! Download liberado! 🎉")}
+    return t<4;
+  });
+}
+
+/* Contagem começou: aparece o monstro Bug à direita e o mascote o derrota */
+var bugImg=(function(){
+  var R=[".....y.....",".....g.....","...ggggg...",".ggggggggg.",".gggwwwggg.","ggggwkwgggg","ggggwwwgggg",".ggkkkkkgg.","..ggggggg..","...g...g...","..kk...kk.."];
+  var P={g:"#4ADE80",w:"#FFFFFF",k:"#08301A",y:"#FFC20E"};
+  var c=d.createElement("canvas");c.width=c.height=11;var g=c.getContext("2d");
+  R.forEach(function(r,y){for(var x=0;x<11;x++)if(P[r[x]]){g.fillStyle=P[r[x]];g.fillRect(x,y,1,1)}});
+  return c;
+})();
+/* Segundo inimigo: morcego que chega voando */
+var batImg=(function(){
+  var R=["....p...p....","....ppppp....","pp..pypyp..pp","pppppppppppp.".slice(0,12)+"p","ppppppppppppp","p.pp.pwp.pp.p","......p......"];
+  var P={p:"#A855F7",y:"#FFC20E",w:"#FFFFFF"};
+  var c=d.createElement("canvas");c.width=13;c.height=7;var g=c.getContext("2d");
+  R.forEach(function(r,y){for(var x=0;x<13;x++)if(P[r[x]]){g.fillStyle=P[r[x]];g.fillRect(x,y,1,1)}});
+  return c;
+})();
+var rounds=0;
+function fight(){
+  var fly=rounds++%2===1;
+  var bug=null,sw=null,from=null,said=0;
+  play(function(a,t){
+    if(!bug){
+      var img=fly?batImg:bugImg;bug=el("canvas","image-rendering:pixelated;");bug.width=img.width;bug.height=img.height;bug.getContext("2d").drawImage(img,0,0);
+      sw=el("canvas","image-rendering:pixelated;opacity:0;");sw.width=9;sw.height=14;sw.getContext("2d").drawImage(sword,0,0);
+      a.extra.push(bug,sw);
+    }
+    var s=Math.min(88,innerWidth*.2),bx=innerWidth-s-16,by=innerHeight*.55-s/2;
+    var ra=t<3?0:t<3.6?-2.8*(t-3)/.6:t<4.4?-1.4:0;
+    pose(a,0,ra,0,false);
+    var in_=Math.min(t/2.6,1),die=Math.max(0,Math.min((t-4.4)/1.2,1));
+    bug.style.width=s+"px";bug.style.height=s*bug.height/bug.width+"px";
+    if(fly)by=innerHeight*.35;
+    /* anda da borda direita até o lugar, balançando a cada passo */
+    var walk=in_<1;
+    bug.style.transform="translate("+(bx+(1-in_)*(s+30))+"px,"+(by-(walk?Math.abs(Math.sin(t*11))*7:0))+"px) rotate("+(die*1.6+(walk?Math.sin(t*11)*.14:0))+"rad) scale("+(1-die)+")";
+    if(fly){
+      /* voa em ondas e bate as asas; ao ser atingido, cai */
+      bug.style.transform="translate("+(bx+(1-in_)*(s+30))+"px,"+(by+(die?die*160:Math.sin(t*5)*22))+"px) rotate("+die*4+"rad) scale("+(1-die)+","+(1-die)*(die?1:.75+Math.abs(Math.sin(t*12))*.35)+")";
+    }
+    bug.style.filter=die&&die<.4?"brightness(3)":"none";
+    bug.style.opacity=1-die;
+    if(t>=1.4&&!said){said=1;talk(a,fly?"Agora um morcego! Lá vai! 🦇":"Um monstro verde! Deixa comigo! ⚔️")}
+    if(t>=3.6&&t<4.4){
+      var p=(t-3.6)/.8,size=3.5;
+      if(!from)from={x:a.x+60*a.k,y:a.y+45*a.k};
+      sw.style.width=9*size+"px";sw.style.height=14*size+"px";sw.style.opacity=1;
+      sw.style.transform="translate("+(from.x+(bx+s/2-from.x)*p-4.5*size)+"px,"+(from.y+(by+(fly?s*.27+Math.sin(t*5)*22:s/2)-from.y)*p-Math.sin(Math.PI*p)*90-7*size)+"px) rotate("+(p*Math.PI*4.5)+"rad)";
+    }else sw.style.opacity=0;
+    if(t>=4.6&&said===1){said=2;talk(a,fly?"Morcego espantado! 💥":"Monstro derrotado! 💥")}
+    return t<7;
+  });
+}
+
+/* Observa o estado da verificação (sem mexer na lógica de desbloqueio) */
+var wasErr=false,wasOk=false,wasChk=false;
+function check(){
+  var err=msg.classList.contains("err")&&msg.textContent.indexOf("Não encontramos")===0;
+  var ok=card.classList.contains("ok"),chk=card.classList.contains("chk");
+  if(chk&&!wasChk){RM||fight()}
+  else if(ok&&!wasOk){RM||celebrate()}
+  else if(err&&!wasErr){RM||throwSword()}
+  else if(!err&&!ok&&wasErr){stop()}
+  else if(!chk&&wasChk&&!ok&&!err){stop()}
+  wasErr=err;wasOk=ok;wasChk=chk;
+}
+var mo=new MutationObserver(check);
+mo.observe(msg,{attributes:true,childList:true});
+mo.observe(card,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 </body>
