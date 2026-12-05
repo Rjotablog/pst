@@ -783,6 +783,8 @@ d.head.appendChild(st);
 var layer=d.createElement("div");layer.className="mc-layer";layer.setAttribute("aria-hidden","true");
 layer.innerHTML='<canvas id="mc-fx"></canvas><div class="mc-char" id="mc-char"><div class="mc-bob"><div class="mc-bubble" id="mc-bub"><span class="v"></span><span class="h"></span></div><canvas id="mc-cv" width="72" height="123"></canvas><i class="mc-halo"></i></div></div>';
 d.body.appendChild(layer);
+/* o Steve fica NA FRENTE dos painéis (os efeitos continuam no fundo); não bloqueia cliques */
+(function(c){d.body.appendChild(c);c.style.position="fixed";c.style.zIndex="5"})(d.getElementById("mc-char"));
 var fxc=d.getElementById("mc-fx"),FX=fxc.getContext("2d"),CH=d.getElementById("mc-char"),cv=d.getElementById("mc-cv"),M=cv.getContext("2d"),BUB=d.getElementById("mc-bub");
 
 /* ---------- Texturas voxel ---------- */
