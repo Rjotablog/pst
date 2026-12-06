@@ -387,6 +387,39 @@ h1{font-size:1.85rem}
 }
 @media(min-width:1280px) and (min-height:600px) and (max-height:700px){.rcol .fv-th{max-height:24vh}}
 </style>
+<style>
+/* ===== PassiTech • Sorteio PC Gamer (painel compacto na coluna esquerda) ===== */
+.raffle{position:relative;width:100%;margin-bottom:16px;padding:12px 14px 12px;border-radius:22px;text-align:center;background:linear-gradient(170deg,rgba(14,32,92,.82),rgba(5,14,50,.94));box-shadow:0 30px 60px -28px rgba(0,8,50,.9),0 0 40px -14px rgba(56,189,248,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.raffle::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--a,0deg),#6B4A06,#B8860B 8%,#FFF0A8 15%,#FFC20E 21%,#9A6F0C 30%,#4D3604 45%,#8A6212 62%,#E8B923 74%,#FFF0A8 80%,#B8860B 88%,#6B4A06);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite;filter:drop-shadow(0 0 5px rgba(255,194,14,.45))}
+.rf-kick{display:inline-block;padding:4px 11px;border-radius:50px;font:800 .62rem/1 'Sora',sans-serif;letter-spacing:.07em;color:#BFF3FF;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.5)}
+.rf-title{margin-top:6px;font:800 1.02rem/1.1 'Sora',sans-serif;letter-spacing:-.02em;background:linear-gradient(100deg,#C98F0A,#FFD54A 30%,#FFF6C2 45%,#FFC20E 60%,#C98F0A);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(90,50,0,.55)) drop-shadow(0 0 10px rgba(255,194,14,.35))}
+.rf-mid{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.rf-stage{position:relative;isolation:isolate;width:64%;margin:0 auto}
+.rf-stage img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 16px rgba(0,10,60,.7)) drop-shadow(0 0 14px rgba(56,189,248,.3))}
+.rf-glow{position:absolute;inset:-4% -2%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(56,189,248,.5),rgba(47,134,240,.25) 60%,transparent 78%);filter:blur(16px);animation:rfPulse 3.4s ease-in-out infinite}
+.rf-glow::after{content:"";position:absolute;inset:14%;border-radius:50%;background:conic-gradient(from var(--a,0deg),#2F86F0,#38BDF8,#7B3FF2,#E2328B,#38BDF8,#2F86F0);opacity:.3;filter:blur(18px);animation:spin 9s linear infinite}
+@keyframes rfPulse{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+.raffle .rf-txt{order:-1;margin:0;max-width:none;text-align:center;font-size:.72rem;line-height:1.4;color:var(--mut)}
+.rf-prog{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.rf-nums{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:.7rem;color:var(--mut)}
+.rf-nums b{font:800 .85rem/1 'Sora',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.rf-nums .pct{font:800 .8rem/1 'Sora',sans-serif;color:var(--g)}
+.rf-bar{position:relative;height:10px;border-radius:10px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.rf-bar i{position:relative;display:block;height:100%;width:0;border-radius:10px;overflow:hidden;background:linear-gradient(90deg,#1553C7,#2F86F0 35%,#38BDF8 60%,#FFC20E);box-shadow:0 0 12px rgba(56,189,248,.6);transition:width 1.8s cubic-bezier(.16,1,.3,1)}
+.rf-bar i::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:sheen 3.8s ease-in-out infinite}
+.rf-prog small{min-height:0;font-size:.64rem;color:rgba(214,228,255,.65)}
+.rf-prog small:empty{display:none}
+.rf-band{margin-top:7px;padding:7px 8px;border-radius:10px;font:800 .66rem/1.2 'Sora',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#1A1400;background:linear-gradient(135deg,#FFD24A,#FFC20E);box-shadow:0 8px 20px -10px rgba(255,194,14,.7)}
+/* painel ATENCAO dentro do cartao central */
+#card .alert{max-width:none;margin:14px 0 0;padding:11px 13px;font-size:.78rem;line-height:1.42}
+#card .alert .al-tx p+p{margin-top:5px}
+@media(min-width:1280px) and (max-height:820px){.raffle .rf-txt{display:none}.rf-stage{width:58%}}
+@media(max-width:1279px){.raffle{order:4;grid-column:1;justify-self:center;max-width:520px;margin-bottom:0}}
+@media(max-width:480px){.rf-stage{width:86%}}
+/* telas baixas (<900px): a pagina rola em vez de sobrepor paineis */
+@media(min-width:1280px) and (max-height:899px){html,body{height:auto!important;overflow-y:auto!important}.page{height:auto!important;min-height:100dvh}.main{flex:1 0 auto!important}.rcol{height:auto!important}}
+@media(prefers-reduced-motion:reduce){.rf-glow,.rf-glow::after,.rf-bar i::after,.raffle::before{animation:none!important}.rf-bar i{transition:none}}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -403,10 +436,17 @@ h1{font-size:1.85rem}
 
   <div class="main">
     <section class="hero">
-      <div class="alert" role="alert">
-        <span class="al-ic" aria-hidden="true">⚠️</span>
-        <span class="al-tx"><p><b>ATENÇÃO!</b> Após se inscrever no canal e retornar à página, aguarde o sistema verificar sua inscrição, sem sair da página.</p><p>Caso ocorra algum erro na verificação, clique em “Tentar novamente”, inscreva-se no canal, retorne à página e aguarde a verificação até que seja concluída. Não saia da página durante esse processo para evitar erros na confirmação da inscrição.</p></span>
-      </div>
+      <section class="raffle" id="raffle" aria-label="Sorteio PC Gamer PassiTech">
+        <span class="rf-kick">🏆 RUMO AOS 100 MIL INSCRITOS!</span>
+        <h3 class="rf-title">SORTEIO PC GAMER PASSITECH</h3>
+        <div class="rf-mid">
+          <div class="rf-stage"><i class="rf-glow" aria-hidden="true"></i><picture><source srcset="setup-gamer-minecraft.webp" type="image/webp"><img src="setup-gamer-minecraft.png" width="1200" height="675" alt="PC Gamer RGB com Minecraft aberto, headset, teclado e mouse" decoding="async"></picture></div>
+          <p class="rf-txt">Estamos preparando um presente especial para comemorar a chegada da PassiTech aos 100 mil inscritos. Um PC Gamer para celebrar essa conquista com nossa comunidade!</p>
+        </div>
+        <div class="rf-prog"><div class="rf-nums"><span><b id="rfCur">—</b> inscritos</span><span class="pct" id="rfPct">—</span><span>Meta: <b>100.000</b></span></div>
+        <div class="rf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100000" aria-valuenow="0"><i id="rfFill"></i></div><small id="rfNote"></small></div>
+        <div class="rf-band">SORTEIO EXCLUSIVO PARA INSCRITOS PASSITECH!</div>
+      </section>
       <h2>Obrigado por fazer parte desta comunidade!</h2>
       <p><span class="hrt">❤️</span>Nós, da PassiTech, amamos vocês! Cada acesso é uma pessoa que confia no nosso trabalho.</p>
       <div class="stat" id="visits" hidden aria-live="polite">
@@ -434,7 +474,10 @@ h1{font-size:1.85rem}
 
       <button class="dl" id="dl" type="button" disabled>🔒 Acesso bloqueado</button>
       <div class="lock-note" id="lockNote" role="note"><span class="ln-ic" aria-hidden="true">🔐</span><span>O link do download só é gerado depois que você se inscreve no canal e confirma aqui.</span></div>
-      <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Seus dados não são solicitados. Não é necessário informar senha.</span></p>
+      <div class="alert" role="alert">
+        <span class="al-ic" aria-hidden="true">⚠️</span>
+        <span class="al-tx"><p><b>ATENÇÃO!</b> Após se inscrever no canal e retornar à página, aguarde o sistema verificar sua inscrição, sem sair da página.</p><p>Caso ocorra algum erro na verificação, clique em “Tentar novamente”, inscreva-se no canal, retorne à página e aguarde a verificação até que seja concluída. Não saia da página durante esse processo para evitar erros na confirmação da inscrição.</p></span>
+      </div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
 
       <div class="foot">
@@ -1846,6 +1889,25 @@ function fromApi(){
 (CT_KEY?fromApi().catch(function(){return CT_MANUAL}):Promise.resolve(CT_MANUAL))
   .then(start)
   .catch(function(){box.hidden=true});
+})();
+</script>
+
+<script>
+/* PassiTech • barra do sorteio: usa so dados reais (YouTube Data API). Sem chave, nao mostra numero. */
+(function(){
+var YT_KEY="AIzaSyAS68Bx9FrWNU6i0OJ8uPEVUHJGdfqIV-s",YT_HANDLE="PASSITECH",GOAL=100000;
+var d=document,cur=d.getElementById("rfCur"),pct=d.getElementById("rfPct"),fill=d.getElementById("rfFill"),note=d.getElementById("rfNote");
+if(!cur)return;var bar=fill.parentNode,shown=0,raf=0;
+function show(n){var p=Math.min(100,n/GOAL*100);pct.textContent=p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";fill.style.width=p+"%";bar.setAttribute("aria-valuenow",n);note.textContent="";
+ var from=shown,t0=null;shown=n;cancelAnimationFrame(raf);
+ (function st(t){if(!t0)t0=t;var k=Math.min((t-t0)/1200,1),e=1-Math.pow(1-k,3);cur.textContent=Math.round(from+(n-from)*e).toLocaleString("pt-BR");if(k<1)raf=requestAnimationFrame(st)})(performance.now())}
+function load(){
+ if(!YT_KEY){note.textContent="Contador real disponível em breve.";return}
+ fetch("https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle="+encodeURIComponent(YT_HANDLE)+"&key="+encodeURIComponent(YT_KEY))
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(j){var st=j.items&&j.items[0]&&j.items[0].statistics;if(!st||st.hiddenSubscriberCount)throw 0;show(+st.subscriberCount)})
+ .catch(function(){if(!shown)note.textContent="Não foi possível carregar os inscritos agora."})}
+load();if(YT_KEY)setInterval(load,300000);
 })();
 </script>
 </body>
