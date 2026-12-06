@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gerador de Link | PassiTech</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;justify-content:center;padding:24px;margin:0}
+  .box{width:100%;max-width:640px;background:#1e293b;padding:24px;border-radius:12px}
+  h1{margin:0 0 4px;font-size:22px}
+  p.s{margin:0 0 8px;color:#94a3b8;font-size:14px}
+  label{display:block;margin:14px 0 6px;font-size:14px;color:#94a3b8}
+  input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:14px}
+  button{margin-top:16px;padding:10px 16px;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-size:15px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  details{margin-top:18px;padding:10px 12px;background:#0f172a;border-radius:8px}
+  summary{cursor:pointer;font-size:14px;color:#94a3b8}
+  .out{margin-top:20px;padding:12px;border-radius:8px;background:#0f172a;display:none;word-break:break-all}
+  #res{font-size:16px;color:#4ade80;margin-bottom:4px}
+  .msg{margin-top:14px;font-size:14px;min-height:18px}.err{color:#f87171}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Gerador de Link</h1>
+  <p class="s">Cole o link de download e receba o link personalizado. Não precisa editar o index.</p>
+
+  <label>Link de destino (MediaFire, etc.)</label>
+  <input id="destino" placeholder="https://www.mediafire.com/file/...">
+
+  <label>Nome do link (opcional, ex.: comunidade). Vazio = nome aleatório</label>
+  <input id="nome" placeholder="comunidade">
+
+  <details id="cfg">
+    <summary>Configuração e login (preencher uma vez)</summary>
+    <label>Início do link gerado</label>
+    <input id="base" value="https://rjotablog.github.io/pst/index.html?id=">
+    <label>Web API Key do Firebase</label>
+    <input id="key" placeholder="AIza...">
+    <label>E-mail do administrador</label>
+    <input id="email" type="email" autocomplete="username">
+    <label>Senha</label>
+    <input id="senha" type="password" autocomplete="current-password">
+  </details>
+
+  <button id="go" onclick="gerar()">Gerar link</button>
+  <div class="msg" id="msg"></div>
+
+  <div class="out" id="out">
+    <div id="res"></div>
+    <button onclick="copiar()">Copiar</button>
+  </div>
+</div>
+
+<script>
+var DB="https://passitech-default-rtdb.firebaseio.com/links/";
+function $(i){return document.getElementById(i)}
+function ls(k){try{return localStorage.getItem("g_"+k)||""}catch(e){return ""}}
+function save(k,v){try{localStorage.setItem("g_"+k,v)}catch(e){}}
+["base","key","email"].forEach(function(k){var v=ls(k);if(v)$(k).value=v});
+if(!ls("key"))$("cfg").open=true;
+
+function msg(t,err){$("msg").textContent=t||"";$("msg").className="msg"+(err?" err":"")}
+function rand(){var c="abcdefghjkmnpqrstuvwxyz23456789",s="";for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+
+var token=null,exp=0;
+function login(){
+  if(token&&Date.now()<exp)return Promise.resolve(token);
+  return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent($("key").value.trim()),{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email:$("email").value.trim(),password:$("senha").value,returnSecureToken:true})
+  }).then(function(r){return r.json().then(function(j){
+    if(!r.ok)throw new Error("Login falhou ("+((j.error&&j.error.message)||r.status)+"). Confira chave, e-mail e senha.");
+    token=j.idToken;exp=Date.now()+50*60*1000;return token;
+  })});
+}
+
+function gerar(){
+  msg("");$("out").style.display="none";
+  var dest=$("destino").value.trim(),
+      slug=$("nome").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+  try{if(new URL(dest).protocol!=="https:")throw 0}catch(e){return msg("Cole um link válido, começando com https://",1)}
+  if(!$("key").value.trim()||!$("email").value.trim()||!$("senha").value){$("cfg").open=true;return msg("Preencha a configuração e o login.",1)}
+  if(!slug)slug=rand();
+  save("base",$("base").value.trim());save("key",$("key").value.trim());save("email",$("email").value.trim());
+  $("go").disabled=true;msg("Gerando…");
+  var t;
+  login().then(function(tk){t=tk;return fetch(DB+slug+".json?auth="+encodeURIComponent(t))})
+    .then(function(r){if(!r.ok)throw new Error("Sem permissão para ler o banco. Confira as regras do Firebase.");return r.json()})
+    .then(function(ex){
+      if(ex!==null)throw new Error("O nome “"+slug+"” já existe. Escolha outro.");
+      return fetch(DB+slug+".json?auth="+encodeURIComponent(t),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(dest)});
+    })
+    .then(function(r){
+      if(!r.ok)throw new Error("Não consegui salvar. Confira as regras do Firebase.");
+      $("res").textContent=$("base").value.trim()+slug;$("out").style.display="block";msg("Pronto! O link já está ativo.");
+    })
+    .catch(function(e){msg(e.message||"Erro ao gerar.",1)})
+    .then(function(){$("go").disabled=false});
+}
+function copiar(){
+  var t=$("res").textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){msg("Link copiado!")},function(){msg("Copie manualmente.",1)});
+}
+</script>
+</body>
+</html>
