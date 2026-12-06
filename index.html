@@ -278,6 +278,114 @@ h1{font-size:1.85rem}
   .ti b{margin:0}
   .ti span{display:none}
 }
+
+/* ===== Coluna da direita: 2 painéis (1: vídeo em destaque + comentários | 2: atividade do canal) ===== */
+.rcol{grid-column:3;grid-row:1;justify-self:center;width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px}
+.rcol .feed{grid-column:auto;grid-row:auto;max-width:none;width:100%;justify-self:stretch}
+.feed2{padding:20px 0 18px;animation-delay:.3s}
+.feed2 .fb{padding-top:0}
+@media(max-width:1279px){.rcol{grid-column:1;grid-row:auto;order:5;max-width:520px}}
+@media(min-width:1280px){.rcol .fv-th{aspect-ratio:16/9}.rcol .vi:nth-child(n+4){display:none}.rcol .vi:nth-child(-n+3){display:flex}}
+
+/* ===== DESKTOP: TUDO EM UMA SÓ TELA, SEM ROLAGEM ===== */
+@media(min-width:1280px) and (min-height:600px){
+  html,body{height:100dvh!important;overflow:hidden!important}
+  .page{height:100dvh!important;min-height:0!important;padding:14px 32px 10px}
+  .top{margin-bottom:0}
+  #logo{width:48px;height:48px}
+  .main{flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,1fr) 480px minmax(0,1.1fr);gap:32px;padding:12px 0;align-items:center}
+  /* coluna da direita: preenche exatamente a altura disponível */
+  .rcol{align-self:stretch;max-width:460px;height:100%;min-height:0;gap:12px}
+  .rcol .feed{min-height:0}
+  .rcol .feed:first-child{flex:1 1 0;display:flex;flex-direction:column;padding:0 0 12px}
+  .rcol .fv-th{aspect-ratio:16/9!important;max-height:clamp(110px,28vh,270px)}
+  .rcol .fv-row{padding:10px 18px 0}
+  .rcol .fv-msg{font-size:.86rem}
+  .rcol .lc{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:8px 14px 0;padding:8px 10px 6px}
+  .rcol .lc[hidden]{display:none}
+  .rcol .lc-h{flex:none;margin-bottom:6px}
+  .rcol .lc-list{flex:1 1 0;height:auto;min-height:0}
+  .rcol .lc-f{display:none;flex:none;margin-top:6px}
+  .rcol .lc-m{padding:7px 9px;gap:9px}
+  .rcol .lc-av{width:28px;height:28px}
+  .rcol .lc-tx span{-webkit-line-clamp:2}
+  /* painel 2: atividade do canal, compacto */
+  .feed2{flex:none;padding:14px 0 14px!important}
+  .feed2 .fb{padding:0 16px!important}
+  .feed2 .fh{margin-bottom:8px}
+  .feed2 .fh h3{font-size:1rem}
+  .feed2 .fs,.feed2 .fn,.feed2 .fst{display:none!important}
+  .feed2 .fl{gap:8px}
+  .rcol .vi{height:58px;padding:6px 8px;gap:10px;border-radius:16px}
+  .rcol .vi .th{width:78px;height:44px;border-radius:10px}
+  .rcol .vi .tx b{font-size:.8rem}
+  .rcol .vi .tx small{font-size:.72rem;margin-top:2px}
+  .rcol .sk{height:58px}
+  .rcol .sk:nth-child(n+3){display:none}
+  .rcol .vi:nth-child(n+3){display:none}
+  .feed2 .fa{margin-top:8px;padding:9px;font-size:.82rem}
+  /* rodapé compacto */
+  .trust{margin-top:0!important;padding-top:8px!important}
+  .tg{gap:14px!important}
+  .ti{align-items:center}
+  .ti svg{width:30px;height:30px;padding:7px}
+  .ti b{margin:0;font-size:.84rem}
+  .ti span{display:none!important}
+  .legal{margin-top:6px!important;font-size:.74rem}
+}
+@media(min-width:1280px) and (min-height:1000px){
+  .rcol .vi:nth-child(3){display:flex}
+  .rcol .sk:nth-child(3){display:block}
+  .rcol .lc-f{display:block}
+  .ti{align-items:flex-start}
+  .ti b{margin-bottom:2px}
+  .ti span{display:block!important;font-size:.78rem;line-height:1.4}
+}
+@media(min-width:1280px) and (min-height:600px) and (max-height:899px){
+  .rcol .vi:nth-child(n+2){display:none}
+  .rcol .sk:nth-child(n+2){display:none}
+  .ti span{display:none!important}
+  .rcol .lc-tx span{-webkit-line-clamp:2}
+}
+@media(min-width:1280px) and (max-height:779px){
+  .alert .al-tx p{display:block}
+  .alert{margin-bottom:10px}
+}
+@media(min-width:1280px) and (min-height:600px) and (max-height:779px){
+  .feed2 .fa{display:none}
+  .feed2{padding:12px 0 12px!important}
+  .feed2 .fh{margin-bottom:6px}
+  .tg{display:none!important}
+}
+
+/* ===== Rodapé: informações de segurança sempre visíveis ===== */
+@media(min-width:1280px) and (min-height:600px){
+  .tg{display:grid!important}
+  .legal{display:flex!important}
+  .ti{align-items:flex-start}
+  .ti b{margin:0 0 1px}
+  .ti span{display:block!important;font-size:.74rem;line-height:1.35}
+}
+@media(min-width:1280px) and (min-height:600px) and (max-height:899px){
+  .trust{padding-top:6px!important}
+  .tg{gap:12px!important}
+  .ti{gap:9px}
+  .ti svg{width:26px;height:26px;padding:6px;border-radius:9px}
+  .ti b{font-size:.8rem}
+  .ti span{font-size:.7rem;line-height:1.3}
+  .legal{margin-top:4px!important;font-size:.7rem}
+}
+@media(min-width:1280px) and (min-height:600px) and (max-height:760px){
+  .main{padding:8px 0}
+  .card{padding:16px 22px 12px}
+  .sub{margin-bottom:10px;line-height:1.4}
+  .ch{margin-bottom:8px;padding:10px 12px}
+  .lock-note{margin-top:8px;padding:7px 10px}
+  .safe{margin-top:8px}
+  .foot{margin-top:8px;padding-top:10px}
+  .msg{min-height:0;margin-top:4px}
+}
+@media(min-width:1280px) and (min-height:600px) and (max-height:700px){.rcol .fv-th{max-height:24vh}}
 </style>
 </head>
 <body>
@@ -334,7 +442,8 @@ h1{font-size:1.85rem}
       </div>
     </main>
 
-    <aside class="feed" id="feed" aria-label="Atividade do canal PassiTech">
+    <div class="rcol" id="rcol">
+    <aside class="feed" id="feed" aria-label="Vídeo em destaque e comentários">
       <div class="fv">
         <a class="fv-th" href="https://youtu.be/uMMpI4ILV-o" target="_blank" rel="noopener noreferrer" aria-label="Assistir ao vídeo em destaque no YouTube">
           <img src="https://i.ytimg.com/vi/uMMpI4ILV-o/maxresdefault.jpg" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://i.ytimg.com/vi/uMMpI4ILV-o/hqdefault.jpg'}">
@@ -346,7 +455,9 @@ h1{font-size:1.85rem}
           <button class="fv-share s1" type="button">📤 Compartilhar</button>
         </div>
       </div>
+    </aside>
 
+    <aside class="feed feed2" id="feed2" aria-label="Atividade do canal PassiTech">
       <div class="fb">
         <div class="fh">
           <h3>Atividade do canal</h3>
@@ -368,6 +479,7 @@ h1{font-size:1.85rem}
         <p class="fn">Informações lidas diretamente do YouTube.</p>
       </div>
     </aside>
+    </div>
   </div>
   <footer class="trust">
     <div class="tg">
@@ -751,9 +863,6 @@ h1{font-size:1.85rem}
 <script>if(location.protocol==='https:')document.getElementById('sec').classList.add('on')</script>
 
 <!-- ===== PassiTech • Mundo Minecraft (integrado) ===== -->
-<!-- ===== PassiTech • Mundo Minecraft (addon) =====
-     Cole este bloco inteiro logo ANTES de </body>, depois do último bloco de script da página.
-     Nada do código existente é alterado. Remover este bloco desfaz tudo. -->
 <script>
 (function boot(){
 "use strict";
@@ -862,14 +971,14 @@ var LR=null,RR=null,CP={x:0,y:0,w:0,h:0,k:0},VW=0,VH=0,DPR=1,lastKey="";
 function rect(s){var e=d.querySelector(s);if(!e||e.hidden)return null;var r=e.getBoundingClientRect();return r.width<2||r.height<2?null:r}
 function layout(){
   var vw=d.documentElement.clientWidth,vh=innerHeight,L=1e9,R=0,y0=90,y1=vh-14;
-  [".card",".feed",".alert",".hero h2",".hero p",".stat"].forEach(function(s){var r=rect(s);if(r){if(r.left<L)L=r.left;if(r.right>R)R=r.right}});
+  [".card",".rcol",".alert",".hero h2",".hero p",".stat"].forEach(function(s){var r=rect(s);if(r){if(r.left<L)L=r.left;if(r.right>R)R=r.right}});
   var l=null,r=null;
   if(R>0){
     if(L-20>=130)l={x0:8,x1:L-12,y0:y0,y1:y1};
     if(vw-R-20>=130)r={x0:R+12,x1:vw-8,y0:y0,y1:y1};
     var hero=rect(".hero"),tr=rect(".trust"),bot=Math.min(tr?tr.top-10:vh,vh-10);
     if(!l&&hero&&vw>=1280){var le=d.querySelector(".hero .stat:not([hidden])")||d.querySelector(".hero p"),lb=le?le.getBoundingClientRect().bottom+10:y0;l={x0:hero.left,x1:hero.right,y0:Math.max(lb,y0),y1:bot}}
-    var fd=rect(".feed");
+    var fd=rect(".rcol");
     if(!r&&fd&&hero&&vw>=1280){r={x0:fd.left,x1:fd.right,y0:Math.max(fd.bottom+10,y0),y1:bot}}
   }
   [l,r].forEach(function(g){if(g){g.w=g.x1-g.x0;g.h=g.y1-g.y0}});
@@ -1195,6 +1304,217 @@ function check(){
 var mo=new MutationObserver(check);
 mo.observe(msg,{attributes:true,childList:true});
 mo.observe(card,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
+<!-- ===== PassiTech • Comentários ao vivo =====
+     Configure CT_KEY (chave da YouTube Data API v3) e/ou CT_MANUAL (comentários reais copiados do vídeo).
+     Sem nenhum dos dois, o painel fica escondido e a página segue normal. -->
+<script>
+(function(){
+"use strict";
+
+/* ================= CONFIGURAÇÃO ================= */
+var VIDEO_ID = "uMMpI4ILV-o";   // vídeo em destaque
+var CT_KEY   = "";              // chave da YouTube Data API v3 (restrinja ao seu domínio no Google Cloud)
+
+/* Comentários manuais (usados se não houver chave ou se a API falhar).
+   Use SOMENTE comentários reais do vídeo, com o nome real de quem escreveu.
+   Formato: {n:"Nome", t:"Comentário", p:"URL da foto (opcional)"} */
+var CT_MANUAL = [
+  {n:"@PlatinuGames", t:"Like e Me Insrevi... merece de mais."},
+  {n:"@minino_kid", t:"cara, obrigado, vc é foda"},
+  {n:"@mybiia_386", t:"Funciona mesmo, obrigada!!"},
+  {n:"@clipia-t3n", t:"obrigado amigo, voce e um amigo"},
+  {n:"@bollonoro", t:"Muito obrigado meu parceiro fortaleceu muito 😁"},
+  {n:"@EdsonDz-h6y", t:"mn, vc e fd deu mt certo tmj"},
+  {n:"@jhondimass", t:"obrigado irmao, voce merece uma dedada mesmo, ops, um dedo no like"},
+  {n:"@BG_BeeMoon", t:"vc é uma LENDA"},
+  {n:"@GADAMALE", t:"vlwww irm, vc e FERA!"},
+  {n:"@LucianoMezacasa", t:"foi tmj"},
+  {n:"@moon__lua3642", t:"Obrigada deu certoooo 🎉❤😭"},
+  {n:"@analuciadesousasantos5294", t:"mnnnn vc e muito bommmmm"},
+  {n:"@mdzinn-t8h", t:"ei mn tu é fd"},
+  {n:"@migelloco-p6t5s", t:"tmj"},
+  {n:"@atylsilva", t:"tu e top"},
+  {n:"@yasminenascimento3317", t:"cara muito obrigado de coraçao voce e top e o melhor vou te reecommendar"},
+  {n:"@Ghost0oo_0o0o", t:"vlw meu mn, Deus te abençoe"},
+  {n:"@nonodelas01", t:"Você e zica funcionou muito bem"},
+  {n:"@seishiro-nagi-vlr", t:"Ajudou muito meu mano vlww!!"},
+  {n:"@pgh.oficial", t:"obrigado meu irmao deu certinho aqui"},
+  {n:"@CaioChivas", t:"Muito obrigado😀😀😀😀"},
+  {n:"@JoaoGabriel-gq6ge", t:"Te amo mano, me ajudou demais!"},
+  {n:"@Pablo1v4ofc", t:"Mano você é um pai viu ate comprar membro depois muito obrigado dms"},
+  {n:"@imcacaroto", t:"deu bom demais vlw!"},
+  {n:"@MatheusFelipe-v6e", t:"boa, obrigado amigo aqui deu certo!"},
+  {n:"@mdwitch5822", t:"Funcionou kkkkkk Like e inscrição"},
+  {n:"@ÉoBlecaute", t:"NOVO INSCRITOOOOOOOOOOOOOOOOOO VALEU RJOTA!!!!!!"},
+  {n:"@gabrielgame5341", t:"Vlw mn ajudou dms slk"},
+  {n:"@ITALOGuimarães-g1b", t:"melhor canal de minecraft q ja vim recomendo muito"},
+  {n:"@Diversidades-e-Curiosidades", t:"deu bom aqui vlw"},
+  {n:"@cortesdegames2849", t:"funcionou obrigado de coraçao"},
+  {n:"@VaiVendoGames2026", t:"top aqui tbm deu certo para minha pequena brincar =)"},
+  {n:"@danilostatus4887", t:"Muito obrigado ❤"},
+  {n:"@GianLima-z5m", t:"valeu cara ajudou dmais"},
+  {n:"@DanielSaboia-t8x", t:"que daora mn, deu certo aqui vlw"},
+  {n:"@mistico-th6cf", t:"Nem acredito que deu certo meu amigo. Mtt obggg"},
+  {n:"@Mokkabiasৎ", t:"filho de DEUS, que namorar cmg? deu certo aqui!"},
+  {n:"@vagnerrodrigues3042", t:"deu serto obrigado mesmo"},
+  {n:"@caiolindo16", t:"sem palavras pra descrever o quão bom vc explica as coisas! me ajudou de verdade, merece um like brotherrr"},
+  {n:"@Kaishidawa", t:"Dente todos os tutoriais, este foi o único que eu dei um voto de confiança e fiz. Não precisei desativar o Antivirus, funcionou normalmente! E o melhor de tudo, tem opção de desinstalar o Mod, então me causou mais um voto de confiança. Obrigada! Eu finalmente irei jogar com os meus amigos já que não tenho condições de comprar o Mine ainda. :)"},
+  {n:"@heysosodubs", t:"valeuuuuuuuuuuu irmão eu passei mt tempo usando launcher salvouuuuuuu"},
+  {n:"@Alanafrancinne", t:"funcionou certinho"},
+  {n:"@Turbo-y1o5d", t:"vlw mano, aqui funcionou"},
+  {n:"@RicardoSilva-xh1io", t:"obrigadoooo,agora posso jogar esse jogo maravilhoso"},
+  {n:"@brunocampos4066", t:"valeu, meu mano"},
+  {n:"@EOVIDABOA", t:"Para mim deu certo! Você explicou muito bem, consegui obter o Minecraft e fiz tudo certinho, igual ao tutorial. da ate para jogar online Valeu, cara! Tmj! 👊🔥"},
+  {n:"@4kkingss", t:"funcionou perfeitamente, valeuuu"},
+  {n:"@natanrocksilva4274", t:"Deu certo aqui"},
+  {n:"@sayarahu", t:"deu certo demais. Obrigada meu patrão"},
+  {n:"@fernandorodrigues6070", t:"Cara te agradeço demais, Estou revivendo minha infância,❤❤"},
+  {n:"@PeuPobizinho", t:"Obrigado mano Passitech me ajudou muito"},
+  {n:"@AdryanBenevidesdossantos", t:"Mn funciona ta maluta muito bom recomendo 🎉🎉🎉🎉🎉"},
+  {n:"@Mewe-ofc01", t:"Um dos melhores tutoriais que ja usei kk. O melhor é o fato de explicar passo a passo sem pular ou cortar o video. O jogo funciono corretamente vlw tmj👍🏻"},
+  {n:"@Lorx_official", t:"valeu irmão salvou a game play com os parça"},
+  {n:"@LuizOtávio-e2t", t:"mn vlw"},
+  {n:"@evertonmarcelino9357", t:"Top deu certo aqui ...fiz tudo certo pra minha filha ❤"},
+  {n:"@PedroDkbarbara", t:"Consegui irmao tmj valeu demais"},
+  {n:"@CarlaAlmeidaNovais", t:"arrasou, aqui funcionou. No meu prompet eu tive que apertar 2 primeiro e depois o 1. Muito obrigada!!!"},
+  {n:"@junior.....9803", t:"Deu certo de mais 🎉❤"},
+  {n:"@Angelo.Calango", t:"Deu certo aqui, salvou dms."},
+  {n:"@RaphaelRocha-t3f", t:"Obrigado fera aqui funcionou perfeitamente, confesso que tava com receio sou bem paranoico com virus e tals mas deu tudo certo ate agora rodando bonito aqui vlwwww fera tmj"},
+  {n:"@rodrigoaugusta5289", t:"porr vc salvo mano.."},
+  {n:"@xerolaine502", t:"mds cara te amo pqp deu mto certo"},
+  {n:"@RICK-c5v4b", t:"podem baixar, funciona mesmo, nem precisa desativar o antivírus, muito bom, obrigado passi"},
+  {n:"@pobreplay3799", t:"Mano você é muito zica, eu fiz aqui deu tudo certo, tô jogando meu jogo no pc que é fraco tá show de bola, muito obrigado deu certo aqui mano +1 inscrito"},
+  {n:"@MiguelQueiroz-e8k", t:"esse cara n é um youtuber nao, é um herói! mt obrigado mesmo cara de coração , tmj"},
+  {n:"@vitorferreira7668", t:"cara muito obrigado, testei no meu notebook, funcionou mesmo🙏🏼🙏🏼🙏🏼🤩valeuu de vdd"},
+  {n:"@RYUKEN_RKN", t:"eu aqui pensando sera q da virus??? da nada tropa pode curtir e comentar q e pessoas asim q ajuda na diversao tropinha n da virusa nem nada so fazer o tutorial e se divertir"},
+  {n:"@GustavoGregory-g5c", t:"deu certinho, eu só precisei instalar o c++ de 64x e de 86x, depois disso, foi facil. meus parabens"},
+  {n:"@Christianwesllen", t:"Tentei vários e só com você que consegui"},
+  {n:"@Joao_GabrielMelo", t:"Te amo cara deu tudo certo por aqui, tive que tirar todos os arquivos da pasta para instalar, mas tudo bem ❤❤❤❤"},
+  {n:"@Spikinho-ks7oe", t:"Caraca funcionou mesmo,caraca,ia tirar a inscrição porque tentei outro parecido e não deu,mas deu mesmo,obrigadooo"},
+  {n:"@tabajarars", t:"Ameiii, tive que colocar selecionar 2 e depois 1 por conta do meu prompt, mas tudo correu certinho! muito obrigada"},
+  {n:"@Melpãodemel-yk", t:"no meu não foi, na hora de instalar o mod ele não vai pra proxima etapa :( EDIT: pesquisei mais algumas coisas e foi!! muito obrigado"},
+  {n:"@GsonMataca", t:"Mano o Minecraft for windows agora está a consumir 2.04 GB só de entrada. O vídeo muito bem explicado obrigado"},
+  {n:"@OUSADIN-PSICO", t:"funcionou ze"},
+  {n:"@cbr_017", t:"Pra mim deu certinho, vlw, agora posso construir uma casa e morrer para um creper"}
+];
+
+var SHOW    = 5;      // quantas mensagens ficam visíveis
+var STEP_MS = 3000;   // intervalo entre uma mensagem nova e outra
+var MAXLEN  = 400;    // ignora comentários maiores que isso
+/* ================================================ */
+
+var d = document, feed = d.getElementById("feed");
+if (!feed || d.getElementById("lc")) return;
+
+/* ---------- CSS ---------- */
+var st = d.createElement("style");
+st.textContent = [
+".lc{margin:14px 20px 0;padding:11px 12px 10px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--line)}",
+".lc[hidden]{display:none}",
+".lc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}",
+".lc-h b{font:700 .95rem/1.2 'Sora',sans-serif;letter-spacing:-.02em}",
+".lc-tag{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;color:#CFFADF;padding:4px 10px;border-radius:50px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.35);white-space:nowrap}",
+".lc-list{position:relative;height:200px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%);mask-image:linear-gradient(180deg,transparent 0,#000 24%)}",
+".lc-m{display:flex;gap:10px;align-items:flex-start;flex:none;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);overflow:hidden;animation:lcIn .5s cubic-bezier(.16,1,.3,1) both}",
+"@keyframes lcIn{from{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateY(10px)}to{opacity:1;max-height:130px;transform:none}}",
+".lc-av{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font:800 .8rem/1 'Sora',sans-serif;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.14)}",
+".lc-tx{min-width:0;flex:1}",
+".lc-tx b{display:block;font-size:.76rem;font-weight:700;line-height:1.3;color:#FFE08A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+".lc-tx span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;font-size:.85rem;line-height:1.35;color:#fff;word-break:break-word}",
+".lc-f{display:block;margin-top:8px;text-align:center;font-size:.76rem;font-weight:600;color:var(--mut);text-decoration:none}",
+".lc-f:hover{color:#fff}",
+"@media(max-width:600px){.lc{margin:14px 14px 0}}",
+"@media(prefers-reduced-motion:reduce){.lc-m{animation:none}}"
+].join("");
+d.head.appendChild(st);
+
+/* ---------- HTML ---------- */
+var box = d.createElement("section");
+box.className = "lc"; box.id = "lc"; box.hidden = true;
+box.setAttribute("aria-label", "Comentários do vídeo em destaque");
+box.innerHTML =
+  '<div class="lc-h"><b>💬 Comentários do vídeo</b><span class="lc-tag"><i class="live"></i>Ao vivo</span></div>'
+ +'<div class="lc-list" id="lcList" aria-live="off"></div>'
+ +'<a class="lc-f" href="https://youtu.be/'+VIDEO_ID+'" target="_blank" rel="noopener noreferrer">Ver todos os comentários no YouTube</a>';
+feed.appendChild(box);
+var list = d.getElementById("lcList");
+
+/* ---------- Mensagens ---------- */
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function avatar(c){
+  var el;
+  function initials(){
+    var s=d.createElement("span");s.className="lc-av";
+    s.textContent=(c.n||"?").replace(/^@/,"").charAt(0).toUpperCase();
+    s.style.background="linear-gradient(135deg,hsl("+hue(c.n||"")+",70%,48%),hsl("+((hue(c.n||"")+40)%360)+",70%,34%))";
+    return s;
+  }
+  if(c.p && /^https:\/\//.test(c.p)){
+    el=new Image();el.className="lc-av";el.alt="";el.loading="lazy";el.referrerPolicy="no-referrer";el.src=c.p;
+    el.onerror=function(){if(el.parentNode)el.parentNode.replaceChild(initials(),el)};
+    return el;
+  }
+  return initials();
+}
+function msg(c){
+  var m=d.createElement("div");m.className="lc-m";
+  m.appendChild(avatar(c));
+  var tx=d.createElement("div");tx.className="lc-tx";
+  var b=d.createElement("b");b.textContent=c.n;
+  var s=d.createElement("span");s.textContent=c.t;
+  tx.appendChild(b);tx.appendChild(s);m.appendChild(tx);
+  return m;
+}
+
+var pool=[], idx=0, timer=0, paused=false;
+function push(){
+  if(paused||d.hidden||!pool.length)return;
+  list.appendChild(msg(pool[idx++%pool.length]));
+  while(list.children.length>SHOW+1)list.removeChild(list.firstChild);
+}
+function start(rows){
+  /* limpa, remove duplicados e textos muito longos */
+  var seen={};
+  pool=rows.filter(function(c){
+    if(!c||!c.n||!c.t)return false;
+    c.t=String(c.t).replace(/\s+/g," ").trim();c.n=String(c.n).trim();
+    if(!c.t||c.t.length>MAXLEN)return false;
+    var k=c.n+"|"+c.t;if(seen[k])return false;seen[k]=1;return true;
+  });
+  if(!pool.length)return;
+  box.hidden=false;
+  if(pool.length<=SHOW){ /* poucos comentários: mostra todos, sem repetir */
+    pool.forEach(function(c){list.appendChild(msg(c))});
+    return;
+  }
+  for(var i=0;i<SHOW;i++){(function(k){setTimeout(push,k*450)})(i)}
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(push,STEP_MS);
+}
+/* pausa ao passar o mouse / tocar, para dar tempo de ler */
+box.addEventListener("mouseenter",function(){paused=true});
+box.addEventListener("mouseleave",function(){paused=false});
+box.addEventListener("touchstart",function(){paused=true},{passive:true});
+box.addEventListener("touchend",function(){setTimeout(function(){paused=false},2500)},{passive:true});
+
+/* ---------- Fonte dos comentários ---------- */
+function fromApi(){
+  var u="https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId="+encodeURIComponent(VIDEO_ID)
+       +"&maxResults=50&order=relevance&textFormat=plainText&key="+encodeURIComponent(CT_KEY);
+  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    var rows=(j.items||[]).map(function(it){
+      var s=it.snippet&&it.snippet.topLevelComment&&it.snippet.topLevelComment.snippet;
+      return s?{n:s.authorDisplayName,t:s.textDisplay,p:s.authorProfileImageUrl}:null;
+    });
+    if(!rows.filter(Boolean).length)throw 0;
+    return rows;
+  });
+}
+(CT_KEY?fromApi().catch(function(){return CT_MANUAL}):Promise.resolve(CT_MANUAL))
+  .then(start)
+  .catch(function(){box.hidden=true});
 })();
 </script>
 </body>
