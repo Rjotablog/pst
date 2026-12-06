@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Link</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;justify-content:center;padding:24px}
+  .box{width:100%;max-width:640px;background:#1e293b;padding:24px;border-radius:12px}
+  h1{margin:0 0 16px;font-size:22px}
+  label{display:block;margin:14px 0 6px;font-size:14px;color:#94a3b8}
+  input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:14px}
+  button{margin-top:16px;padding:10px 16px;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-size:15px;cursor:pointer}
+  .out{margin-top:20px;word-break:break-all;background:#0f172a;padding:12px;border-radius:8px;font-size:14px;display:none}
+  .hint{font-size:13px;color:#94a3b8;margin-top:8px}
+  code{color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Gerador de Link</h1>
+
+  <label>Link de destino (MediaFire, etc.)</label>
+  <input id="destino" placeholder="https://www.mediafire.com/file/...">
+
+  <label>Nome personalizado (opcional, ex.: minecraft-mod)</label>
+  <input id="nome" placeholder="deixe vazio para gerar link codificado">
+
+  <label>Página base</label>
+  <input id="base" value="https://rjotablog.github.io/pst/index.html">
+
+  <button onclick="gerar()">Gerar link</button>
+
+  <div class="out" id="out">
+    <div id="linkFinal"></div>
+    <button onclick="copiar()">Copiar</button>
+    <div class="hint" id="dica"></div>
+  </div>
+</div>
+
+<script>
+function b64url(s){
+  return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function gerar(){
+  const destino = document.getElementById('destino').value.trim();
+  const nome = document.getElementById('nome').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-');
+  const base = document.getElementById('base').value.trim();
+  if(!destino){ alert('Cole o link de destino.'); return; }
+
+  let link, dica;
+  if(nome){
+    link = base + '?id=' + nome;
+    dica = 'Adicione esta linha no objeto "links" do seu index.html:<br><code>"' + nome + '": "' + destino.replace(/"/g,'\\"') + '",</code>';
+  } else {
+    link = base + '?link=' + b64url(destino);
+    dica = 'Pronto: este link já funciona sem editar nada no index.html (precisa do código de decodificação).';
+  }
+  document.getElementById('linkFinal').textContent = link;
+  document.getElementById('dica').innerHTML = dica;
+  document.getElementById('out').style.display = 'block';
+}
+function copiar(){
+  navigator.clipboard.writeText(document.getElementById('linkFinal').textContent);
+}
+</script>
+</body>
+</html>
