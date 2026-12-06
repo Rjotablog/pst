@@ -392,6 +392,7 @@ h1{font-size:1.85rem}
 <div class="bg" aria-hidden="true"></div>
 <div class="reel" id="reel" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
 <div class="grid" aria-hidden="true"></div>
+<video id="ptSteve" src="assets/steve-dance.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen"></video>
 
 <div class="page">
   <header class="top">
@@ -1153,6 +1154,10 @@ if(d.readyState==="complete")init();else addEventListener("load",init);
 .ptmp-vol::-moz-range-progress{height:6px;border-radius:3px;background:#FFC20E}
 .ptmp-vol::-moz-range-thumb{width:8px;height:8px;border-radius:2px;background:#FFC20E;border:2px solid #fff}
 body.ptmp-float .page{padding-bottom:104px}
+#ptSteve{position:fixed;left:0;top:0;z-index:0;display:none;object-fit:cover;opacity:.8;pointer-events:none;background:transparent;border:0;outline:0;box-shadow:none;
+-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%,#000 70%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);-webkit-mask-composite:source-in;
+mask-image:linear-gradient(to right,transparent 0,#000 30%,#000 70%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);mask-composite:intersect}
+#ptSteve.on{display:block}
 .ptmp-gate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 60% at 50% 45%,rgba(21,83,199,.45),rgba(3,9,34,.97));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .35s}
 .ptmp-gate.out{opacity:0;pointer-events:none}
 .ptmp-gate div{width:min(420px,100%);padding:30px 24px;text-align:center;border-radius:18px;background:linear-gradient(160deg,#0b1d5c,#06113d);border:1px solid rgba(255,194,14,.55);box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -1193,7 +1198,30 @@ var root=d.getElementById("ptmp"),audio=d.getElementById("ptmpAudio"),cv=d.getEl
     bPlay=d.getElementById("ptmpPlay"),bMute=d.getElementById("ptmpMute"),rVol=d.getElementById("ptmpVol"),prog=d.getElementById("ptmpProg");
 d.body.appendChild(root);
 var gate=d.getElementById("ptmpGate");d.body.appendChild(gate);
-function hideGate(){if(!gate)return;var g_=gate;gate=null;g_.classList.add("out");setTimeout(function(){g_.remove()},400)}
+function hideGate(){if(!gate)return;var g_=gate;gate=null;g_.classList.add("out");setTimeout(function(){g_.remove()},400);syncVid()}
+
+/* ---------- vídeo do Steve: fundo animado no espaço livre da direita, sincronizado com a música ---------- */
+var vid=d.getElementById("ptSteve"),vidShown=false;
+function syncVid(){
+  if(!vid||!vidShown||RM)return;
+  var want=!audio.paused&&!blocked&&!gate;      /* só roda depois do ENTRAR e enquanto a música toca */
+  if(want){if(vid.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}
+  else if(!vid.paused)vid.pause();
+}
+function layoutVid(){
+  if(!vid)return;
+  var vw=d.documentElement.clientWidth,vh=innerHeight,R=0;
+  [".rcol",".official"].forEach(function(s){var e=d.querySelector(s);if(e){var r=e.getBoundingClientRect();if(r.width>1&&r.right>R)R=r.right}});
+  var free=vw-R-24,w=Math.min(free,vh*.9*9/16,440);
+  if(!R||w<150){vid.classList.remove("on");vidShown=false;if(!vid.paused)vid.pause();return}
+  var h=Math.round(w*16/9);w=Math.round(w);
+  vid.style.width=w+"px";vid.style.height=h+"px";
+  vid.style.transform="translate("+Math.round(R+12+(free-w)/2)+"px,"+Math.round((vh-h)/2)+"px)";
+  if(!vidShown){vidShown=true;vid.classList.add("on");if(vid.preload==="none"){vid.preload="auto";vid.load()}}
+  syncVid();
+}
+addEventListener("resize",layoutVid);addEventListener("load",layoutVid);setInterval(layoutVid,1500);
+setTimeout(layoutVid,0);
 d.getElementById("ptmpEnter").addEventListener("click",hideGate);
 
 /* ---------- preferências (volume / mudo ficam salvos no navegador) ---------- */
@@ -1239,7 +1267,7 @@ function uiPlay(){
   bPlay.setAttribute("aria-label",p?"Pausar música":"Tocar música");
 }
 function hint(on){root.classList.toggle("need",!!on)}
-audio.addEventListener("play",uiPlay);audio.addEventListener("pause",uiPlay);
+audio.addEventListener("play",function(){uiPlay();syncVid()});audio.addEventListener("pause",function(){uiPlay();syncVid()});
 audio.addEventListener("ended",function(){try{audio.currentTime=0;audio.play()}catch(e){}});
 audio.addEventListener("timeupdate",function(){if(audio.duration>0)prog.style.width=(audio.currentTime/audio.duration*100)+"%"});
 
@@ -1278,6 +1306,7 @@ function onGesture(){
   var wasBlocked=blocked;
   blocked=false;tryGraph();apply();hint(false);
   if(wasBlocked)lastUnlock=performance.now();
+  syncVid();
   if(audio.paused&&!userPaused){var p=audio.play();if(p&&p.catch)p.catch(function(){})}
   setTimeout(function(){
     if(audio.paused&&!userPaused){blocked=true;apply();hint(true);var q=audio.play();if(q&&q.catch)q.catch(function(){})}
