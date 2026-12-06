@@ -644,6 +644,15 @@ h1{font-size:1.85rem}
     if(/^https?:\/\//i.test(raw))return raw;
     return b64dec(raw);
   }
+  // Encurtador: o nome (slug) vem de ?id=nome ou do caminho (/comunidade); o destino fica no Firebase em /links/nome
+  var DB_LINKS="https://passitech-default-rtdb.firebaseio.com/links/";
+  var SLUG=(function(){
+    var s=null;try{s=new URLSearchParams(location.search).get("id")}catch(e){}
+    if(!s){var seg=location.pathname.split("/").filter(Boolean).pop()||"";if(seg&&seg.indexOf(".")<0&&seg!=="pst")s=seg}
+    s=(s||"").toLowerCase();
+    return /^[a-z0-9-]{1,40}$/.test(s)?s:null;
+  })();
+  var HAS_LOCAL=!!resolveLink(),LINK_P=null;
   var LINK_E=null,LINK_K=null;
   (function(){
     var r=null;
@@ -665,6 +674,13 @@ h1{font-size:1.85rem}
       try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
     }
   })();
+if(SLUG&&!HAS_LOCAL){
+    LINK_E=null;LINK_K=null;
+    LINK_P=fetch(DB_LINKS+SLUG+".json").then(function(r){return r.json()}).then(function(v){
+      if(typeof v!=="string")return;
+      try{var u=new URL(v);if(u.protocol==="https:"){LINK_K=rnd();LINK_E=btoa(xor(u.href,LINK_K))}}catch(e){}
+    }).catch(function(){});
+  }
   function target(){
     var fb=FALLBACK_P.join("");
     if(!LINK_E||!LINK_K)return fb;
@@ -674,7 +690,7 @@ h1{font-size:1.85rem}
     if(!e.isTrusted){say("Clique de verdade no botão para continuar.",true);return}
     if(!isUnlocked()){enforce();say("Inscreva-se no canal e confirme acima para liberar o download.",true);return}
     dl.disabled=true;dl.classList.remove("ready");dl.textContent="Redirecionando…";confetti();
-    setTimeout(function(){if(isUnlocked())location.href=target()},1400);
+    setTimeout(function(){(LINK_P||Promise.resolve()).then(function(){if(isUnlocked())location.href=target()})},1400);
   });
 
   function confetti(){var c=$("cf"),k=["#2F86F0","#1553C7","#FFC20E","#E8262B","#FFFFFF","#5AA9FF"];
