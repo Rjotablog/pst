@@ -630,10 +630,24 @@ h1{font-size:1.85rem}
   // Lê o ?link= uma vez, nunca o guarda em texto puro, e limpa o endereço da barra.
   // Na aba fica apenas uma versão embaralhada (chave aleatória por sessão); o link real só é montado no instante do redirecionamento.
   function xor(s,k){var o="";for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i)^k.charCodeAt(i%k.length));return o}
+  // Links personalizados: ?id=nome  (adicione uma linha por download)
+  var LINKS={
+    "minecraft-mod":"https://www.mediafire.com/file/81akyytnwh7sjia/Minecraft_Mod_Installer_v26.30+.zip/file?dkey=860e70kk0np"
+  };
+  function b64dec(s){try{return decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){return null}}
+  function resolveLink(){
+    var p;try{p=new URLSearchParams(location.search)}catch(e){return null}
+    var id=p.get("id");
+    if(id&&Object.prototype.hasOwnProperty.call(LINKS,id))return LINKS[id];
+    var raw=p.get("link");
+    if(!raw)return null;
+    if(/^https?:\/\//i.test(raw))return raw;
+    return b64dec(raw);
+  }
   var LINK_E=null,LINK_K=null;
   (function(){
     var r=null;
-    try{r=new URLSearchParams(location.search).get("link")}catch(e){}
+    r=resolveLink();
     try{sessionStorage.removeItem("pt_link")}catch(e){}
     if(r){
       try{
