@@ -1547,5 +1547,174 @@ function fromApi(){
   .catch(function(){box.hidden=true});
 })();
 </script>
+
+<!-- ===== PassiTech • Player de música (embaixo do Steve) ===== -->
+<script>
+(function(){
+"use strict";
+var SRC="rap.mp3";   // arquivo da música (na mesma pasta do index.html)
+var START=14;        // começa (e reinicia o loop) aos 14 segundos
+var VOL=0.35;        // volume inicial (0 a 1)
+var d=document;
+
+var st=d.createElement("style");
+st.textContent=
+".ptp{position:fixed;left:10px;bottom:10px;z-index:6;width:197px;padding:9px;border-radius:14px;visibility:hidden;color:#fff;font:600 11px/1.2 'DM Sans',system-ui,sans-serif;background:linear-gradient(170deg,rgba(14,32,92,.88),rgba(6,16,54,.94));border:1px solid rgba(255,194,14,.55);box-shadow:0 12px 30px -10px rgba(0,6,36,.9),0 0 18px -6px rgba(255,194,14,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);user-select:none}"
++".ptp.on{visibility:visible}"
++".ptp-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}"
++".ptp .ptp-btn{flex:none;width:26px;height:26px;padding:0;border-radius:50%;font-size:10px;line-height:1;background:linear-gradient(135deg,#2F86F0,#1553C7);box-shadow:0 4px 12px -4px rgba(47,134,240,.8),inset 0 1px 0 rgba(255,255,255,.3)}"
++".ptp .ptp-btn.m{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid rgba(255,255,255,.14)}"
++".ptp-ti{flex:1;min-width:0}"
++".ptp-ti b{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++".ptp-ti span{display:block;margin-top:2px;font-size:10px;font-weight:500;color:rgba(214,228,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++".ptp canvas{display:block;width:100%;height:auto;border-radius:8px;background:rgba(0,0,0,.55)}"
++"@media(max-width:600px){.ptp{width:150px;padding:7px}}";
+d.head.appendChild(st);
+
+var box=d.createElement("div");
+box.className="ptp";box.id="ptp";box.setAttribute("role","region");box.setAttribute("aria-label","Player de música");
+box.innerHTML=
+ '<div class="ptp-top">'
++'<button class="ptp-btn" id="ptpPlay" type="button" aria-label="Tocar música">▶</button>'
++'<div class="ptp-ti"><b>Rap do Minecraft</b><span id="ptpSub">Tauz RapGame</span></div>'
++'<button class="ptp-btn m" id="ptpMute" type="button" aria-label="Silenciar">🔊</button>'
++'</div>'
++'<canvas id="ptpCv" aria-hidden="true"></canvas>'
++'';
+d.body.appendChild(box);
+
+var $=function(i){return d.getElementById(i)};
+var bPlay=$("ptpPlay"),bMute=$("ptpMute"),sub=$("ptpSub"),cv=$("ptpCv");
+
+/* ---------- Áudio ---------- */
+var au=new Audio();
+au.preload="auto";au.src=SRC;au.volume=VOL;au.setAttribute("playsinline","");
+au.addEventListener("loadedmetadata",function(){try{if(au.currentTime<START)au.currentTime=START}catch(e){}});
+au.addEventListener("ended",function(){try{au.currentTime=START}catch(e){}au.play().catch(function(){})});
+au.addEventListener("error",function(){sub.textContent="Música não encontrada"});
+
+var playing=false,userPaused=false,blocked=false,resumeAfter=false;
+function ui(){
+  bPlay.textContent=playing?"❚❚":"▶";
+  bPlay.setAttribute("aria-label",playing?"Pausar música":"Tocar música");
+  if(au.error)return;
+  sub.textContent=(!playing&&blocked&&!userPaused)?"Toque para ouvir":"Tauz RapGame";
+  bMute.textContent=(au.muted||au.volume===0)?"🔇":"🔊";
+}
+au.addEventListener("playing",function(){playing=true;blocked=false;ui()});
+au.addEventListener("pause",function(){playing=false;ui()});
+
+/* ---------- Analisador (efeito das barras) ---------- */
+var ctx=null,an=null,graph=false,graphFail=false,bins=null;
+function ensureGraph(){
+  if(!graph&&!graphFail){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC){graphFail=true}
+      else{
+        ctx=new AC();
+        var s=ctx.createMediaElementSource(au);
+        an=ctx.createAnalyser();an.fftSize=64;an.smoothingTimeConstant=.7;
+        s.connect(an);an.connect(ctx.destination);
+        bins=new Uint8Array(an.frequencyBinCount);graph=true;
+      }
+    }catch(e){graphFail=true}
+  }
+  if(ctx&&ctx.state==="suspended")ctx.resume().catch(function(){});
+}
+function tryPlay(gesture){
+  if(userPaused)return;
+  if(gesture)ensureGraph();
+  var p=au.play();
+  if(p&&p.catch)p.catch(function(){blocked=true;ui()});
+}
+/* o navegador só libera som depois do primeiro toque/clique na página */
+function onGesture(e){
+  if(box.contains(e.target))return;
+  if(!userPaused){ensureGraph();if(au.paused)tryPlay(true)}
+  if(graph||graphFail){["pointerdown","keydown","touchend","click"].forEach(function(ev){d.removeEventListener(ev,onGesture,true)})}
+}
+["pointerdown","keydown","touchend","click"].forEach(function(ev){d.addEventListener(ev,onGesture,{capture:true,passive:true})});
+
+bPlay.addEventListener("click",function(){
+  if(au.paused){userPaused=false;ensureGraph();au.play().catch(function(){blocked=true;ui()})}
+  else{userPaused=true;au.pause()}
+});
+bMute.addEventListener("click",function(){au.muted=!au.muted;ui()});
+
+/* pausa quando a aba fica em segundo plano (ex.: ao ir ao YouTube) e volta sozinha */
+d.addEventListener("visibilitychange",function(){
+  if(d.hidden){if(!au.paused){resumeAfter=true;au.pause()}}
+  else if(resumeAfter&&!userPaused){resumeAfter=false;au.play().catch(function(){})}
+});
+
+/* ---------- Barras de pixels coloridas ---------- */
+var COLS=15,ROWS=9,CW=9,CHH=4,GX=3,GY=2,W=COLS*(CW+GX)-GX,H=ROWS*(CHH+GY)-GY;
+var COL=["#1e8bd8","#2a56b8","#6a2f9e","#c2218a","#ee2f4a","#f47a22","#f4c81e","#a7d13a","#26ab4f"];
+var dpr=Math.min(window.devicePixelRatio||1,2),g=cv.getContext("2d");
+cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+var lv=[],i;for(i=0;i<COLS;i++)lv.push(0);
+var fake=false,zero=0;
+
+function rr(x,y,w,h){if(g.roundRect){g.beginPath();g.roundRect(x,y,w,h,1.5);g.fill()}else g.fillRect(x,y,w,h)}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(d.hidden)return;
+  var t=now/1000,c,r,v;
+  var real=graph&&an&&playing&&!fake;
+  if(real){
+    an.getByteFrequencyData(bins);
+    var sum=0;for(c=0;c<bins.length;c++)sum+=bins[c];
+    if(sum===0){if(++zero>60)fake=true}else zero=0;
+  }
+  for(c=0;c<COLS;c++){
+    if(!playing)v=.11;
+    else if(real){
+      var idx=Math.min(bins.length-1,1+Math.floor(Math.pow(c/(COLS-1),1.35)*20));
+      v=Math.min(1,Math.pow(bins[idx]/255,1.15)*1.12);
+    }else{
+      v=.22+.5*Math.abs(Math.sin(t*(1.3+c*.37)+c))*(.65+.35*Math.sin(t*2.1))+Math.random()*.12;
+    }
+    lv[c]=v>lv[c]?v:Math.max(v,lv[c]-.05);
+  }
+  g.clearRect(0,0,W,H);
+  for(c=0;c<COLS;c++){
+    var lit=Math.round(lv[c]*ROWS);
+    for(r=0;r<ROWS;r++){
+      g.globalAlpha=r<lit?1:.12;
+      g.fillStyle=COL[r];
+      rr(c*(CW+GX),(ROWS-1-r)*(CHH+GY),CW,CHH);
+    }
+  }
+  g.globalAlpha=1;
+}
+requestAnimationFrame(frame);
+
+/* ---------- Posição: logo abaixo do Steve (ou no canto esquerdo de baixo) ---------- */
+var last="";
+function place(){
+  var ch=d.getElementById("mc-char"),pw=box.offsetWidth,ph=box.offsetHeight,vw=d.documentElement.clientWidth,vh=innerHeight;
+  var x=10,y=vh-ph-10;
+  if(ch&&ch.classList.contains("on")){
+    var r=ch.getBoundingClientRect();
+    if(r.width>0){
+      var nx=Math.round(r.left+r.width/2-pw/2),ny=Math.round(r.bottom+12);
+      nx=Math.max(8,Math.min(nx,vw-pw-8));
+      if(ny+ph<=vh-8){x=nx;y=ny}
+    }
+  }
+  var k=x+","+y;
+  if(k!==last){last=k;box.style.left=x+"px";box.style.top=y+"px";box.style.bottom="auto"}
+  box.classList.add("on");
+}
+place();
+setInterval(place,300);
+addEventListener("resize",place);
+addEventListener("load",place);
+
+ui();
+tryPlay(false); // tenta tocar já na abertura; se o navegador bloquear, começa no primeiro toque
+})();
+</script>
 </body>
 </html>
