@@ -420,6 +420,22 @@ h1{font-size:1.85rem}
 @media(min-width:1280px) and (max-height:899px){html,body{height:auto!important;overflow-y:auto!important}.page{height:auto!important;min-height:100dvh}.main{flex:1 0 auto!important}.rcol{height:auto!important}}
 @media(prefers-reduced-motion:reduce){.rf-glow,.rf-glow::after,.rf-bar i::after,.raffle::before{animation:none!important}.rf-bar i{transition:none}}
 </style>
+<style>
+/* ===== Animacao neon do PC no painel de sorteio ===== */
+.rf-stage picture{display:block;animation:pcFloat 4s ease-in-out infinite}
+.rf-stage img{animation:pcNeon 6s linear infinite}
+/* anel de neon girando na base do PC */
+.rf-stage::before{content:"";position:absolute;left:2%;right:2%;bottom:-5%;height:24%;z-index:-1;border-radius:50%;padding:2px;pointer-events:none;background:conic-gradient(from var(--a,0deg),#38BDF8,#2F86F0,#7B3FF2,#E2328B,transparent 70%,#38BDF8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 4px #38BDF8) drop-shadow(0 0 8px #7B3FF2);animation:spin 3s linear infinite}
+/* faiscas de neon subindo */
+.rf-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#7FF0FF 0 1.5px,transparent 3px) 6% 80%,radial-gradient(circle,#E2328B 0 1.5px,transparent 3px) 94% 70%,radial-gradient(circle,#7B3FF2 0 2px,transparent 4px) 12% 30%,radial-gradient(circle,#38BDF8 0 2px,transparent 4px) 88% 22%,radial-gradient(circle,#7FF0FF 0 1px,transparent 2px) 50% 4%;background-repeat:no-repeat;background-size:10px 10px;animation:pcSparks 2.8s ease-in-out infinite}
+@keyframes pcFloat{50%{transform:translateY(-6px)}}
+@keyframes pcNeon{
+0%,100%{filter:drop-shadow(0 0 4px #38BDF8) drop-shadow(0 0 14px rgba(56,189,248,.7))}
+33%{filter:drop-shadow(0 0 4px #7B3FF2) drop-shadow(0 0 16px rgba(123,63,242,.8))}
+66%{filter:drop-shadow(0 0 4px #E2328B) drop-shadow(0 0 16px rgba(226,50,139,.75))}}
+@keyframes pcSparks{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){.rf-stage picture,.rf-stage img,.rf-stage::before,.rf-stage::after{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
