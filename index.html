@@ -436,6 +436,18 @@ h1{font-size:1.85rem}
 @keyframes pcSparks{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 @media(prefers-reduced-motion:reduce){.rf-stage picture,.rf-stage img,.rf-stage::before,.rf-stage::after{animation:none!important}}
 </style>
+<style id="pt-top-player">
+/* Player de música no topo + selo "Canal oficial" ao lado do nome */
+.official{margin-left:0}
+.top .ptmp{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;width:auto!important;margin-left:auto;display:flex;align-items:center;gap:10px;padding:5px 12px 5px 8px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);box-shadow:none;font:600 12px/1 'DM Sans',system-ui,sans-serif}
+.top .ptmp .ptmp-eq{width:46px;height:22px!important;flex:none;border-radius:4px;background:transparent;box-shadow:none}
+.top .ptmp .ptmp-hint,.top .ptmp .ptmp-prog,.top .ptmp .ptmp-title{display:none!important}
+.top .ptmp .ptmp-ctl{margin-top:0;gap:6px}
+.top .ptmp .ptmp-ctl button{width:26px;height:26px;border-radius:50%}
+.top .ptmp .ptmp-ctl svg{width:14px;height:14px}
+.top .ptmp .ptmp-vol{flex:none;width:70px}
+@media(max-width:600px){.top .ptmp{padding:4px 8px;gap:6px}.top .ptmp .ptmp-vol,.top .ptmp .ptmp-eq{display:none}}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -1482,6 +1494,7 @@ apply();uiPlay();start();
 requestAnimationFrame(frame);
 })();
 </script>
+<script>(function(){var p=document.getElementById("ptmp"),t=document.querySelector(".top");if(!p||!t)return;t.appendChild(p);document.body.classList.remove("ptmp-float");if(window.__ptMP)window.__ptMP.reserve=function(){}})();</script>
 <!-- ===== PassiTech • Animações do mascote ===== -->
 <script>
 (function(){
