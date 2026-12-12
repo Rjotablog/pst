@@ -575,7 +575,7 @@ h1{font-size:1.85rem}
   try{if(window.top!==window.self){window.top.location=window.self.location}}catch(e){}
 
   // Destino padrão (partido em pedaços para não aparecer como link inteiro no código)
-  var FALLBACK_P=["https://plataforma.","passitech.com","/downloads"];
+  var FALLBACK_URL="";
   var $=function(i){return document.getElementById(i)}, msg=$("msg"), dl=$("dl");
   var NOTE=$("lockNote"), NOTE_HTML=NOTE.outerHTML;
   var TICK='<svg class="tick" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17"/><path d="M9.5 17.5l5 5L24.5 11.5"/></svg>';
@@ -703,19 +703,9 @@ h1{font-size:1.85rem}
   // Na aba fica apenas uma versão embaralhada (chave aleatória por sessão); o link real só é montado no instante do redirecionamento.
   function xor(s,k){var o="";for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i)^k.charCodeAt(i%k.length));return o}
   // Links personalizados: ?id=nome  (adicione uma linha por download)
-  var LINKS={
-    "minecraft-mod":"https://www.mediafire.com/file/81akyytnwh7sjia/Minecraft_Mod_Installer_v26.30+.zip/file?dkey=860e70kk0np"
-  };
+  var LINKS={};
   function b64dec(s){try{return decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){return null}}
-  function resolveLink(){
-    var p;try{p=new URLSearchParams(location.search)}catch(e){return null}
-    var id=p.get("id");
-    if(id&&Object.prototype.hasOwnProperty.call(LINKS,id))return LINKS[id];
-    var raw=p.get("link");
-    if(!raw)return null;
-    if(/^https?:\/\//i.test(raw))return raw;
-    return b64dec(raw);
-  }
+  function resolveLink(){return null}
   // Encurtador: o nome (slug) vem de ?id=nome ou do caminho (/comunidade); o destino fica no Firebase em /links/nome
   var DB_LINKS="https://passitech-default-rtdb.firebaseio.com/links/";
   var SLUG=(function(){
@@ -724,6 +714,8 @@ h1{font-size:1.85rem}
     s=(s||"").toLowerCase();
     return /^[a-z0-9-]{1,40}$/.test(s)?s:null;
   })();
+  if(SLUG){try{sessionStorage.setItem("pt_slug",SLUG)}catch(e){}}
+  else{try{var ss=sessionStorage.getItem("pt_slug");if(/^[a-z0-9-]{1,40}$/.test(ss||""))SLUG=ss}catch(e){}}
   var HAS_LOCAL=!!resolveLink(),LINK_P=null;
   var LINK_E=null,LINK_K=null;
   (function(){
@@ -746,23 +738,71 @@ h1{font-size:1.85rem}
       try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
     }
   })();
-if(SLUG&&!HAS_LOCAL){
+function setLink(raw){
+    try{
+      raw=String(raw||"").trim();
+      if(!raw)return false;
+      if(!/^[a-z][a-z0-9+.-]*:/i.test(raw))raw="https://"+raw;
+      var u=new URL(raw);
+      if(u.protocol==="http:")u.protocol="https:";
+      if(u.protocol!=="https:")return false;
+      LINK_K=rnd();LINK_E=btoa(xor(u.href,LINK_K));return true;
+    }catch(e){return false}
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function loadSlug(slug,tries){
+    return fetch(DB_LINKS+encodeURIComponent(slug)+".json?t="+Date.now(),{cache:"no-store"})
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(v){
+        if(v&&typeof v==="object")v=v.url||v.link||v.href||null;
+        return setLink(v);
+      })
+      .catch(function(){return tries>0?wait(900).then(function(){return loadSlug(slug,tries-1)}):false});
+  }
+  function hostKey(){return location.hostname.toLowerCase().replace(/^www\./,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  function pathKey(){return location.pathname.toLowerCase().split("/").filter(Boolean).filter(function(x){return !/\.[a-z0-9]+$/i.test(x)}).join("-").replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")}
+  var CANDS=(function(){
+    var o=[],h=hostKey(),pk=pathKey();
+    function add(k){if(k&&k.length<=120&&o.indexOf(k)<0)o.push(k)}
+    if(SLUG){add(SLUG);if(h)add(h+"-"+SLUG)}
+    if(pk&&h)add(h+"-"+pk);
+    add(h);add(pk);
+    return o;
+  })();
+  function loadAny(list,tries){
+    var i=0;
+    function next(){
+      if(i>=list.length)return Promise.resolve(false);
+      return loadSlug(list[i++],tries).then(function(ok){return ok||next()});
+    }
+    return next();
+  }
+  if(!HAS_LOCAL&&CANDS.length){
     LINK_E=null;LINK_K=null;
-    LINK_P=fetch(DB_LINKS+SLUG+".json").then(function(r){return r.json()}).then(function(v){
-      if(typeof v!=="string")return;
-      try{var u=new URL(v);if(u.protocol==="https:"){LINK_K=rnd();LINK_E=btoa(xor(u.href,LINK_K))}}catch(e){}
-    }).catch(function(){});
+    LINK_P=loadAny(CANDS,2);
   }
   function target(){
-    var fb=FALLBACK_P.join("");
-    if(!LINK_E||!LINK_K)return fb;
-    try{var u=new URL(xor(atob(LINK_E),LINK_K));return u.protocol==="https:"?u.href:fb}catch(e){return fb}
+    if(!LINK_E||!LINK_K)return FALLBACK_URL;
+    try{var u=new URL(xor(atob(LINK_E),LINK_K));return u.protocol==="https:"?u.href:FALLBACK_URL}catch(e){return FALLBACK_URL}
   }
+  function relock(){dl.disabled=false;dl.classList.add("ready");dl.textContent="🔓 Acessar agora"}
   dl.addEventListener("click",function(e){
     if(!e.isTrusted){say("Clique de verdade no botão para continuar.",true);return}
     if(!isUnlocked()){enforce();say("Inscreva-se no canal e confirme acima para liberar o download.",true);return}
     dl.disabled=true;dl.classList.remove("ready");dl.textContent="Redirecionando…";confetti();
-    setTimeout(function(){(LINK_P||Promise.resolve()).then(function(){if(isUnlocked())location.href=target()})},1400);
+    var need=!HAS_LOCAL&&CANDS.length>0;
+    Promise.all([wait(1400),LINK_P||Promise.resolve(true)]).then(function(){
+      if(need&&!LINK_E)return loadAny(CANDS,2);
+    }).then(function(){
+      if(!isUnlocked())return;
+      var url=target();
+      if(!url){
+        relock();
+        say("Não foi possível abrir o link deste download agora. Toque em Acessar agora para tentar de novo ou peça o link novamente no Instagram @passitechoficial.",true);
+        return;
+      }
+      location.href=url;
+    });
   });
 
   function confetti(){var c=$("cf"),k=["#2F86F0","#1553C7","#FFC20E","#E8262B","#FFFFFF","#5AA9FF"];
@@ -1922,21 +1962,19 @@ function fromApi(){
 </script>
 
 <script>
-/* PassiTech • barra do sorteio: usa so dados reais (YouTube Data API). Sem chave, nao mostra numero. */
+/* PassiTech • barra do sorteio: le o numero de inscritos salvo no banco (sem chave no codigo). */
 (function(){
-var YT_KEY="AIzaSyAS68Bx9FrWNU6i0OJ8uPEVUHJGdfqIV-s",YT_HANDLE="PASSITECH",GOAL=100000;
+var DB="https://passitech-default-rtdb.firebaseio.com/meta/inscritos.json",GOAL=100000;
 var d=document,cur=d.getElementById("rfCur"),pct=d.getElementById("rfPct"),fill=d.getElementById("rfFill"),note=d.getElementById("rfNote");
-if(!cur)return;var bar=fill.parentNode,shown=0,raf=0;
+if(!cur)return;var bar=fill.parentNode,shown=0,has=false,raf=0;
 function show(n){var p=Math.min(100,n/GOAL*100);pct.textContent=p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";fill.style.width=p+"%";bar.setAttribute("aria-valuenow",n);note.textContent="";
- var from=shown,t0=null;shown=n;cancelAnimationFrame(raf);
+ var from=shown,t0=null;shown=n;has=true;cancelAnimationFrame(raf);
  (function st(t){if(!t0)t0=t;var k=Math.min((t-t0)/1200,1),e=1-Math.pow(1-k,3);cur.textContent=Math.round(from+(n-from)*e).toLocaleString("pt-BR");if(k<1)raf=requestAnimationFrame(st)})(performance.now())}
 function load(){
- if(!YT_KEY){note.textContent="Contador real disponível em breve.";return}
- fetch("https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle="+encodeURIComponent(YT_HANDLE)+"&key="+encodeURIComponent(YT_KEY))
- .then(function(r){if(!r.ok)throw 0;return r.json()})
- .then(function(j){var st=j.items&&j.items[0]&&j.items[0].statistics;if(!st||st.hiddenSubscriberCount)throw 0;show(+st.subscriberCount)})
- .catch(function(){if(!shown)note.textContent="Não foi possível carregar os inscritos agora."})}
-load();if(YT_KEY)setInterval(load,300000);
+ fetch(DB+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(n){if(typeof n!=="number"||!(n>=0))throw 0;show(n)})
+ .catch(function(){if(!has)note.textContent="Contador disponível em breve."})}
+load();setInterval(load,300000);
 })();
 </script>
 </body>
