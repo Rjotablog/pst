@@ -706,6 +706,7 @@ h1{font-size:1.85rem}
   var LINKS={
     "minecraft-mod":"https://www.mediafire.com/file/81akyytnwh7sjia/Minecraft_Mod_Installer_v26.30+.zip/file?dkey=860e70kk0np"
   };
+  var DEFAULT_ID="minecraft-mod"; // link usado quando a pagina e aberta sem ?id= ou quando o link nao e encontrado
   function b64dec(s){try{return decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){return null}}
   function resolveLink(){
     var p;try{p=new URLSearchParams(location.search)}catch(e){return null}
@@ -748,13 +749,13 @@ h1{font-size:1.85rem}
   })();
 if(SLUG&&!HAS_LOCAL){
     LINK_E=null;LINK_K=null;
-    LINK_P=fetch(DB_LINKS+SLUG+".json").then(function(r){return r.json()}).then(function(v){
+    LINK_P=Promise.race([fetch(DB_LINKS+SLUG+".json").then(function(r){return r.json()}),new Promise(function(res){setTimeout(function(){res(null)},4000)})]).then(function(v){
       if(typeof v!=="string")return;
       try{var u=new URL(v);if(u.protocol==="https:"){LINK_K=rnd();LINK_E=btoa(xor(u.href,LINK_K))}}catch(e){}
     }).catch(function(){});
   }
   function target(){
-    var fb=FALLBACK_P.join("");
+    var fb=LINKS[DEFAULT_ID]||FALLBACK_P.join("");
     if(!LINK_E||!LINK_K)return fb;
     try{var u=new URL(xor(atob(LINK_E),LINK_K));return u.protocol==="https:"?u.href:fb}catch(e){return fb}
   }
@@ -762,7 +763,17 @@ if(SLUG&&!HAS_LOCAL){
     if(!e.isTrusted){say("Clique de verdade no botão para continuar.",true);return}
     if(!isUnlocked()){enforce();say("Inscreva-se no canal e confirme acima para liberar o download.",true);return}
     dl.disabled=true;dl.classList.remove("ready");dl.textContent="Redirecionando…";confetti();
-    setTimeout(function(){(LINK_P||Promise.resolve()).then(function(){if(isUnlocked())location.href=target()})},1400);
+    setTimeout(function(){
+      (LINK_P||Promise.resolve()).catch(function(){}).then(function(){
+        if(!isUnlocked())return;
+        var url=target();
+        try{window.location.assign(url)}catch(err){window.location.href=url}
+        // se a pagina continuar aberta depois de alguns segundos, o redirecionamento nao ocorreu: libera o botao de novo
+        setTimeout(function(){
+          if(isUnlocked()){dl.disabled=false;dl.classList.add("ready");dl.textContent="🔓 Acessar agora";say("Se o download não abriu, clique em Acessar agora novamente.",true)}
+        },4000);
+      });
+    },1400);
   });
 
   function confetti(){var c=$("cf"),k=["#2F86F0","#1553C7","#FFC20E","#E8262B","#FFFFFF","#5AA9FF"];
